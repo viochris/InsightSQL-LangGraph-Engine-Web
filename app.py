@@ -482,7 +482,7 @@ if prompt_text := st.chat_input("Ask a question about your data..."):
                                     st.code(f"Arguments: {tool['args']}")
                             
                             # CASE B: TOOL OUTPUT DETECTION (OBSERVATION)
-                            # This catches the raw data returned from the SQL Database or Python tool.
+                            # This catches the raw data returned from the SQL Database tools.
                             # We truncate it to 1000 chars to avoid flooding the UI if the data is huge.
                             elif hasattr(resp, 'type') and resp.type == "tool":
                                 st.markdown("🛠️ **Tool Observation:**")
@@ -507,7 +507,17 @@ if prompt_text := st.chat_input("Ask a question about your data..."):
                     # We check if the response dictionary is valid and contains messages.
                     if "messages" in response and len(response["messages"]) > 0:
                         # The last message in the list is always the Final Answer (or the most recent output).
-                        last_response = response["messages"][-1].content.replace("Final Answer: ", "").strip()
+                        # Normalize content in case newer Gemini integrations return structured list blocks.
+                        raw_content = response["messages"][-1].content
+                        if isinstance(raw_content, list):
+                            text_content = "".join(
+                                block.get("text", "") if isinstance(block, dict) else str(block)
+                                for block in raw_content
+                            )
+                        else:
+                            text_content = str(raw_content)
+
+                        last_response = text_content.replace("Final Answer: ", "").strip()
                     else:
                         # Fallback mechanism: If the agent returns an empty response or fails, provide a default error message.
                         last_response = "I'm sorry, I couldn't generate a response."
