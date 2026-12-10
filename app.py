@@ -195,11 +195,11 @@ if st.session_state.google_api_key:
         try:
             # 1. CONFIGURE THE MODEL
             # We initialize the ChatGoogleGenerativeAI class.
-            # 'model': We use "gemini-2.5-flash" for high speed and cost efficiency.
+            # 'model': We use "gemini-3.5-flash" for high speed and cost efficiency.
             # 'temperature': Set to 0.3. Lower temperature = less random, more deterministic.
             # This is critical for SQL generation where precision matters more than creativity.
             st.session_state.llm = ChatGoogleGenerativeAI(
-                model="gemini-2.5-flash", 
+                model="gemini-3.5-flash", 
                 google_api_key=st.session_state.google_api_key,
                 temperature=0.3 
             )
@@ -218,10 +218,10 @@ if st.session_state.google_api_key:
             if "api_key" in error_msg or "403" in error_msg or "key not found" in error_msg:
                  st.error("🔑 **Authentication Failed**: The provided Google API Key is invalid. Please check the sidebar.", icon="🚫")
             
-            # Case B: Model Not Found (Common with new models like 2.5-flash)
+            # Case B: Model Not Found (Common with new models like 3.5-flash)
             # This happens if the user's account doesn't have access to this specific model version yet.
             elif "not found" in error_msg or "404" in error_msg or "models/" in error_msg:
-                 st.error("🤖 **Model Access Error**: Could not access 'gemini-2.5-flash'. Your API Key might not support this version yet.", icon="❌")
+                 st.error("🤖 **Model Access Error**: Could not access 'gemini-3.5-flash'. Your API Key might not support this version yet.", icon="❌")
             
             # Case C: Network/Connection Issues
             # This happens if the server cannot reach Google's API endpoints.
