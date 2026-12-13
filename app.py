@@ -59,7 +59,7 @@ st.markdown(
     
     Instead of just guessing, InsightSQL follows a structured **reasoning process**: validating your data schema, generating precise SQL queries, and strictly adhering to logical steps.
     
-    Open the **"👁️ View Reasoning Trace"** tab below to watch the AI analyze, query, and verify results in real-time before answering you.
+    Open the **"👁️ View Reasoning Trace"** expander under each answer to review how the AI analyzed, queried, and verified the results.
     
     ---
     """, 
