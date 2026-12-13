@@ -79,7 +79,7 @@ def reset_chat_display():
     # Clear message history while preserving active LLM and database toolkit
     st.session_state.messages = []
 
-    st.toast("Chat history cleared!", icon="🧹")
+    st.toast("Conversation cleared! Context reset.", icon="🧹")
 
 
 # Invalidate the active agent executor to apply a new language prompt
