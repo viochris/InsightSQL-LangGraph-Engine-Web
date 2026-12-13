@@ -1,7 +1,10 @@
 # ==============================================================================
 # 0. REQUIRED LIBRARIES & DEPENDENCIES
 # ==============================================================================
+# Standard library utility for file path validation
 import os
+
+# Core web framework
 import streamlit as st
 
 # --- LangChain & LangGraph Ecosystem ---
@@ -21,10 +24,10 @@ from langgraph.prebuilt import create_react_agent
 # --- Local Application Modules ---
 # Custom helper functions for session state persistence and UI logic
 from function import (
-    init_state, 
-    change_on_api_key, 
-    reset_state, 
-    reset_chat_display, 
+    init_state,
+    change_on_api_key,
+    reset_state,
+    reset_chat_display,
     change_on_lan
 )
 
@@ -32,7 +35,7 @@ from function import (
 # ==============================================================================
 # 1. SESSION STATE & PAGE CONFIGURATION
 # ==============================================================================
-# Initialize session state variables (messages, llm, toolkit) immediately 
+# Initialize session state variables (messages, llm, toolkit) immediately
 # to prevent errors during app re-runs
 init_state()
 
@@ -55,15 +58,15 @@ st.markdown(
     <div style="text-align: center; color: #666; font-size: 1.1rem; margin-bottom: 30px;">
         <b>Transparent Reasoning. Data-Driven Answers.</b>
     </div>
-    
+
     Welcome to **InsightSQL**. Built on the modern **LangGraph Architecture**, this agent is designed for precision and transparency.
-    
+
     Instead of just guessing, InsightSQL follows a structured **reasoning process**: validating your data schema, generating precise SQL queries, and strictly adhering to logical steps.
-    
+
     Open the **"👁️ View Reasoning Trace"** expander under each answer to review how the AI analyzed, queried, and verified the results.
-    
+
     ---
-    """, 
+    """,
     unsafe_allow_html=True
 )
 
@@ -131,24 +134,24 @@ with st.sidebar:
 
     # --- USER GUIDE & DOCUMENTATION ---
     # These sections provide self-service support, reducing the need for external explanations.
-    
+
     # Expandable "How To Use" Guide
     # Strict linear flow: API -> Language -> Connect -> Chat.
     with st.expander("📚 How To Use"):
         st.markdown("""
         **1. 🔑 API Configuration**  
         Enter your **Google Gemini API Key** in the sidebar first. This is required to power the AI engine.
-        
+
         **2. 🌐 Select Language**  
-        Choose your preferred response language (**English** or **Indonesian**). 
-        
+        Choose your preferred response language (**English** or **Indonesian**).
+
         **3. 🚀 Connect to Database**  
         Click the **'Connect'** button to initialize the LangGraph Engine and load the default dataset.
         *(⚠️ Want to switch to your own database? Please read the **FAQ** section below for technical instructions).*
-        
+
         **4. 💬 Start Querying**  
         Once connected, type your questions naturally in the chat.
-        
+
         ---
         **💡 Pro Tip:**  
         *Want to switch languages mid-conversation?*  
@@ -162,7 +165,7 @@ with st.sidebar:
         st.markdown("""
         **Q: Can this agent modify my database?**  
         A: **No.** The database is opened in **read-only** mode, so SQLite rejects any attempt to change data, and the agent is also instructed not to run statements such as `INSERT`, `UPDATE`, or `DELETE`. This app connects directly to the database file in the project folder (`dresses.db`) and does not work on a copy, so the read-only mode is what keeps your data safe. If you switch to another database such as MySQL or PostgreSQL, use an account that only has read permission.
-        
+
         **Q: How do I change the database to my own?**  
         A: Since this is a specialized prototype, the database is currently linked via code. To use your own data:
         1. **Prepare your file:** Ensure you have a valid SQLite database file (e.g., `my_data.db`).
@@ -174,19 +177,19 @@ with st.sidebar:
 
         **Q: Why does it take a few seconds to respond?**  
         A: Unlike basic chatbots, this is a **Graph-Based Reasoning Engine (LangGraph)**. It navigates a cyclic workflow: *Thinking* (Node 1), *Action* (Node 2), and *Observation* (Node 3). It may even "loop back" to correct its own errors before answering. This ensures accuracy over speed.
-        
+
         **Q: Is my data sent to Google?**  
         A: **Partly, yes.** This app uses Google's Gemini model, which runs on Google's servers, so some of your data must be sent there for the AI to read it. For each question, the app sends:
         - your question and the conversation so far (your earlier questions and the AI's answers),
         - the structure of each table the AI inspects, together with 3 sample rows, so the AI can see the column names and what the values look like,
         - the rows returned by the SQL queries that the AI runs.
-        
+
         Your whole database is **not** uploaded. Still, the rows and results listed above are sent to Google's servers, so do not connect a database that holds data you are not allowed to share with an outside service, such as private customer data or passwords.
-                
+
         **Q: What happens if I change the language mid-conversation?**  
         A: The system will automatically **update the Graph State** with the new language instruction. Your chat history will be preserved, but the next answer will strictly follow the new language rules.
         """)
-    
+
     st.markdown("---")
     st.markdown(
         """
@@ -196,7 +199,7 @@ with st.sidebar:
             <a href="https://www.linkedin.com/in/silvio-christian-joe/" target="_blank" style="text-decoration: none; margin-right: 10px;">🔗 LinkedIn</a>
             <a href="mailto:viochristian12@gmail.com" style="text-decoration: none;">📧 Email</a>
         </div>
-        """, 
+        """,
         unsafe_allow_html=True
     )
 
@@ -207,7 +210,7 @@ with st.sidebar:
 # --- LLM INITIALIZATION LOGIC ---
 # Check if the API Key has been provided by the user in the sidebar.
 if st.session_state.google_api_key:
-    
+
     # --- SINGLETON PATTERN ---
     # Only initialize the LLM if it hasn't been created yet (is None).
     # This prevents unnecessary re-initialization on every app rerun, saving memory and API calls.
@@ -219,30 +222,30 @@ if st.session_state.google_api_key:
             # 'temperature': Set to 0.3. Lower temperature = less random, more deterministic.
             # This is critical for SQL generation where precision matters more than creativity.
             st.session_state.llm = ChatGoogleGenerativeAI(
-                model="gemini-3.5-flash", 
+                model="gemini-3.5-flash",
                 google_api_key=st.session_state.google_api_key,
-                temperature=0.3 
+                temperature=0.3
             )
-            
+
             # 2. SUCCESS NOTIFICATION
             # Notify the user that the AI engine is ready via a toast message (non-intrusive popup).
             st.toast("AI Engine initialized successfully!", icon="🧠")
-            
+
         # --- ERROR HANDLING FOR LLM SETUP ---
         except Exception as e:
             # Normalize error message for easier keyword matching
             error_msg = str(e).lower()
-            
+
             # Case A: Invalid API Key
             # This catches 400 Bad Request or 403 Forbidden errors immediately upon setup.
             if "api_key" in error_msg or "403" in error_msg or "key not found" in error_msg:
                 st.error("🔑 **Authentication Failed**: The provided Google API Key is invalid. Please check the sidebar.", icon="🚫")
-            
+
             # Case B: Model Not Found (Common with new models like 3.5-flash)
             # This happens if the user's account doesn't have access to this specific model version yet.
             elif "not found" in error_msg or "404" in error_msg or "models/" in error_msg:
                 st.error("🤖 **Model Access Error**: Could not access 'gemini-3.5-flash'. Your API Key might not support this version yet.", icon="❌")
-            
+
             # Case C: Network/Connection Issues
             # This happens if the server cannot reach Google's API endpoints.
             elif "transport" in error_msg or "connection" in error_msg or "socket" in error_msg:
@@ -275,7 +278,7 @@ if connect and st.session_state.llm is not None:
             # Verify that the local SQLite database file exists before connecting
             if not os.path.exists("dresses.db"):
                 raise FileNotFoundError("dresses.db was not found in the project folder.")
-            
+
             # Establish read-only connection to the local SQLite database
             db = SQLDatabase.from_uri("sqlite:///file:dresses.db?mode=ro&uri=true")
 
@@ -285,7 +288,7 @@ if connect and st.session_state.llm is not None:
 
             # Notify the user with a Success Icon
             st.toast("✅ Database Connected! System Ready.", icon="🎉")
-            
+
         except Exception as e:
             # Catch and display any errors during connection with an Error Icon
             error_str = str(e).lower()
@@ -294,15 +297,14 @@ if connect and st.session_state.llm is not None:
             if "argumenterror" in error_str:
                 # This usually happens if the SQLAlchemy URI string is malformed
                 st.error("❌ Invalid Database URI. Please check the connection string format.", icon="📝")
-            
+
             elif "operationalerror" in error_str:
                 # This often happens if the file doesn't exist or permissions are denied
                 st.error("❌ Operational Error. Is 'dresses.db' in the correct folder?", icon="📂")
-            
+
             else:
                 # Catch and display any other unexpected errors
-                error_msg = f"❌ Connection Failed: {str(e)}"
-                st.error(error_msg, icon="🚨")
+                st.error(f"❌ Connection Failed: {str(e)}", icon="🚨")
     else:
         # Inform the user if the system is already running
         st.toast("⚡ System is already active. Ready to query!", icon="🤖")
@@ -333,11 +335,11 @@ if "agent_executor" not in st.session_state \
         tools = st.session_state.toolkit.get_tools()
 
         # 2. DEFINE SYSTEM INSTRUCTIONS & PERSONA
-        # This is the "Brain" customization. We use a formatted string (f-string) to inject 
+        # This is the "Brain" customization. We use a formatted string (f-string) to inject
         # dynamic variables (like 'chosen_language') directly into the core instructions.
         # We enforce strict rules for SQL syntax and output formatting.
         prompt = f"""
-        You are an expert Data Analyst and SQL Analyst. 
+        You are an expert Data Analyst and SQL Analyst.
         Your goal is to answer user questions by querying a database.
 
         RULES:
@@ -347,7 +349,7 @@ if "agent_executor" not in st.session_state \
         4. Execute the query using 'sql_db_query'.
         5. If you get an error, check your query and try again.
         6. DO NOT execute DML statements (INSERT, UPDATE, DELETE).
-        
+
         7. CRITICAL LANGUAGE OUTPUT RULE: When you have the answer, you MUST strictly use the format: "Final Answer: [Your answer in {chosen_language}]".
           - The User's chosen output language is: "{chosen_language}".
           - IGNORE the user's language for the final output; IT MUST BE IN {chosen_language}.
@@ -356,10 +358,10 @@ if "agent_executor" not in st.session_state \
             - IF User asks in English AND "{chosen_language}" is Indonesian -> ANSWER IN INDONESIAN.
           - You MUST perform this translation step before giving the Final Answer.
           - DO NOT mimic the user's language. STICK TO "{chosen_language}".
-          - If you do not start your final response with "Final Answer:", the system will crash. 
+          - If you do not start your final response with "Final Answer:", the system will crash.
           - Format: "Final Answer: [Your answer strictly in {chosen_language}]".
           - Provide context and reasoning in your answer, not just numbers.
-        
+
         8. SPECIAL RULE FOR CASUAL CHAT (NO TOOL USED):
           - Even if you do not use a tool (e.g., greetings like "Halo", "Hi"), you MUST STILL translate your response to "{chosen_language}".
           - Example: If User says "Halo" (Indo) and target is English -> Final Answer: "Hello! How can I help you with the database?"
@@ -424,26 +426,26 @@ for msg in st.session_state.messages:
 # The := operator assigns the input to 'prompt_text' and returns True if input exists.
 # This serves as the main entry point for the interaction loop.
 if prompt_text := st.chat_input("Ask a question about your data..."):
-    
+
     # --- 2. PRE-FLIGHT CHECKS (GUARDRAILS) ---
     # Before processing, we ensure all critical components (LLM, Toolkit, Agent) are initialized.
     # This prevents the app from crashing if the user hasn't set up the connection yet.
     if st.session_state.llm is None:
         st.warning("⚠️ AI Engine is not active. Please enter your API Key in the sidebar.", icon="🚫")
-        
+
     elif st.session_state.toolkit is None:
         st.warning("⚠️ Database Toolkit is missing. Please click 'Connect to Database'.", icon="🔌")
-        
+
     elif not st.session_state.get("agent_executor"):
         st.warning("⚠️ Agent is not initialized. Please reload the connection.", icon="🤖")
 
     else:
         # --- 3. PROCESS VALID INPUT ---
-        
+
         # A. Update Session State (User Side)
         # Store the user's query in the chat history to maintain context.
         st.session_state.messages.append({"role": "human", "content": prompt_text})
-        
+
         # B. Render User Message
         # Immediately display the user's input in the UI for a responsive feel.
         st.chat_message("human").write(prompt_text)
@@ -464,7 +466,7 @@ if prompt_text := st.chat_input("Ask a question about your data..."):
                             messages.append(AIMessage(content=msg["content"]))
 
                     # --- E. MARK THE START POINT ---
-                    # We calculate the current length of the history. 
+                    # We calculate the current length of the history.
                     # Anything added *after* this point is the "new" reasoning process for the current query.
                     start_len = len(messages)
 
@@ -478,30 +480,30 @@ if prompt_text := st.chat_input("Ask a question about your data..."):
                     # --- G. VISUALIZE REASONING (THE "GLASS BOX") ---
                     # We slice the list to get only the NEW messages generated in this run.
                     recent_resp = response["messages"][start_len:]
-                    
+
                     # Create an expandable section to show the "Thought Process" without cluttering the main chat.
                     with st.expander("👁️ View Reasoning Trace"):
                         for resp in recent_resp:
-                            
+
                             # CASE A: TOOL CALL DETECTION (ACTION)
                             # Modern LLMs (like Gemini/GPT) often have empty 'content' when calling a tool.
                             # We must check the 'tool_calls' attribute to see what action the AI is taking.
-                            if hasattr(resp, 'tool_calls') and len(resp.tool_calls) > 0:
+                            if hasattr(resp, "tool_calls") and len(resp.tool_calls) > 0:
                                 for tool in resp.tool_calls:
                                     st.markdown(f"🤖 **AI Action:** Invoking tool `{tool['name']}`")
                                     st.code(f"Arguments: {tool['args']}")
-                            
+
                             # CASE B: TOOL OUTPUT DETECTION (OBSERVATION)
                             # This catches the raw data returned from the SQL Database tools.
                             # We truncate it to 1000 chars to avoid flooding the UI if the data is huge.
-                            elif hasattr(resp, 'type') and resp.type == "tool":
+                            elif hasattr(resp, "type") and resp.type == "tool":
                                 st.markdown("🛠️ **Tool Observation:**")
                                 st.code(str(resp.content)[:1000])
-                            
+
                             # CASE C: THOUGHTS & FINAL ANSWER
                             # If the message has text content, it's either an internal thought or the final reply.
-                            elif hasattr(resp, 'content') and resp.content:
-                                
+                            elif hasattr(resp, "content") and resp.content:
+
                                 # Check if this is the ABSOLUTE LAST message in the sequence.
                                 # If yes, it is the "Final Answer".
                                 if resp == recent_resp[-1]:
@@ -570,5 +572,4 @@ if prompt_text := st.chat_input("Ask a question about your data..."):
 
                     # 5. Catch-All
                     else:
-                        error_msg = f"❌ An error occurred: {str(e)}"
-                        st.error(error_msg, icon="🚨")
+                        st.error(f"❌ An error occurred: {str(e)}", icon="🚨")
