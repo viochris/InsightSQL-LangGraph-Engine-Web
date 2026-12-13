@@ -267,7 +267,12 @@ if connect and st.session_state.llm is not None:
             # - MySQL:      "mysql+pymysql://username:password@host:port/database_name"
             # - PostgreSQL: "postgresql+psycopg2://username:password@host:port/database_name"
             # -------------------------------------------------------------------------
-            db = SQLDatabase.from_uri("sqlite:///dresses.db")
+            # Verify that the local SQLite database file exists before connecting
+            if not os.path.exists("dresses.db"):
+                raise FileNotFoundError("dresses.db was not found in the project folder.")
+            
+            # Establish read-only connection to the local SQLite database
+            db = SQLDatabase.from_uri("sqlite:///file:dresses.db?mode=ro&uri=true")
 
             # Initialize the SQL Toolkit
             # This provides the Agent with the necessary tools to inspect the schema and execute queries
