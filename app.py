@@ -1,6 +1,7 @@
 # ==============================================================================
 # 0. REQUIRED LIBRARIES & DEPENDENCIES
 # ==============================================================================
+import os
 import streamlit as st
 
 # --- LangChain & LangGraph Ecosystem ---
