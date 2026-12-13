@@ -167,10 +167,9 @@ with st.sidebar:
         1. **Prepare your file:** Ensure you have a valid SQLite database file (e.g., `my_data.db`).
         2. **Upload:** Place the file in the **same root directory** as `app.py`.
         3. **Modify Code:** Open `app.py` and locate the connection setup (`SQLDatabase.from_uri`).
-        4. **Update URI:** Change the code from:  
-            `db = SQLDatabase.from_uri("sqlite:///dresses.db")`  
-            to:  
-            `db = SQLDatabase.from_uri("sqlite:///YOUR_FILENAME.db")`
+        4. **Update Filename & URI:** Replace `dresses.db` with your own filename in both places:
+           - **File Check:** Change `os.path.exists("dresses.db")` to `os.path.exists("YOUR_FILENAME.db")`
+           - **Database URI:** Change `db = SQLDatabase.from_uri("sqlite:///file:dresses.db?mode=ro&uri=true")` to `db = SQLDatabase.from_uri("sqlite:///file:YOUR_FILENAME.db?mode=ro&uri=true")`
 
         **Q: Why does it take a few seconds to respond?**  
         A: Unlike basic chatbots, this is a **Graph-Based Reasoning Engine (LangGraph)**. It navigates a cyclic workflow: *Thinking* (Node 1), *Action* (Node 2), and *Observation* (Node 3). It may even "loop back" to correct its own errors before answering. This ensures accuracy over speed.
