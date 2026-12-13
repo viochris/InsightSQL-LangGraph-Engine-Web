@@ -160,7 +160,7 @@ with st.sidebar:
     with st.expander("❓ FAQ (Frequently Asked Questions)"):
         st.markdown("""
         **Q: Can this agent modify my database?**  
-        A: **No.** The agent operates under strict **Read-Only** rules. It is explicitly instructed via system prompts to avoid DML statements like `INSERT`, `UPDATE`, or `DELETE`.
+        A: **No.** The database is opened in **read-only** mode, so SQLite rejects any attempt to change data, and the agent is also instructed not to run statements such as `INSERT`, `UPDATE`, or `DELETE`. This app connects directly to the database file in the project folder (`dresses.db`) and does not work on a copy, so the read-only mode is what keeps your data safe. If you switch to another database such as MySQL or PostgreSQL, use an account that only has read permission.
         
         **Q: How do I change the database to my own?**  
         A: Since this is a specialized prototype, the database is currently linked via code. To use your own data:
@@ -175,8 +175,13 @@ with st.sidebar:
         A: Unlike basic chatbots, this is a **Graph-Based Reasoning Engine (LangGraph)**. It navigates a cyclic workflow: *Thinking* (Node 1), *Action* (Node 2), and *Observation* (Node 3). It may even "loop back" to correct its own errors before answering. This ensures accuracy over speed.
         
         **Q: Is my data sent to Google?**  
-        A: The LLM receives the **Table Schema** (structure) and the specific **Rows** returned by queries to generate answers. Your entire database is **not** uploaded.
+        A: **Partly, yes.** This app uses Google's Gemini model, which runs on Google's servers, so some of your data must be sent there for the AI to read it. For each question, the app sends:
+        - your question and the conversation so far (your earlier questions and the AI's answers),
+        - the structure of each table the AI inspects, together with 3 sample rows, so the AI can see the column names and what the values look like,
+        - the rows returned by the SQL queries that the AI runs.
         
+        Your whole database is **not** uploaded. Still, the rows and results listed above are sent to Google's servers, so do not connect a database that holds data you are not allowed to share with an outside service, such as private customer data or passwords.
+                
         **Q: What happens if I change the language mid-conversation?**  
         A: The system will automatically **update the Graph State** with the new language instruction. Your chat history will be preserved, but the next answer will strictly follow the new language rules.
         """)
